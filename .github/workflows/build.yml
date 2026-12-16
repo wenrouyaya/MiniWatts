@@ -23,7 +23,7 @@ permissions:
 jobs:
   ipa:
     name: Unsigned ipa
-    runs-on: macos-latest
+    runs-on: macos-26
     permissions:
       # Only the release step at the bottom uses this, and only on a tag.
       contents: write
