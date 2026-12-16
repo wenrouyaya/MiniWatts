@@ -226,7 +226,7 @@ struct DashboardView: View {
                            unit: "W",
                            tint: .mwAccent,
                            footnote: snapshot.isWirelessInput
-                               ? Text(verbatim: "coil voltage × current")
+                               ? Text("coil voltage × current")
                                : Text(verbatim: "Charger VQ0u × IQ0u"),
                            size: 22)
                     Metric(caption: "Into cell",

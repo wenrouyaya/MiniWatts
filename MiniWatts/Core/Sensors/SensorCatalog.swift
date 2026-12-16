@@ -145,6 +145,30 @@ nonisolated enum SensorCatalog {
         labels[name]
     }
 
+    /// A translated title for sensor families recognised by pattern (numbered PMU
+    /// dies, NAND channels, the haptics reporter). nil keeps the hardware name.
+    static func patternTitle(for name: String) -> String? {
+        func number(after prefix: String) -> Int? {
+            guard name.hasPrefix(prefix) else { return nil }
+            let rest = name.dropFirst(prefix.count).prefix { $0.isNumber }
+            return Int(rest)
+        }
+        if let n = number(after: "PMU tdie") { return String(localized: "PMU die temperature \(n)") }
+        if let n = number(after: "PMU tdev") { return String(localized: "PMU device temperature \(n)") }
+        if name == "PMU tcal" { return String(localized: "PMU calibration temperature") }
+        if name.hasPrefix("NAND CH"), let n = number(after: "NAND CH") {
+            return String(localized: "NAND channel \(n) temperature")
+        }
+        if name.localizedCaseInsensitiveContains("Haptics") { return String(localized: "Haptic engine temperature") }
+        return nil
+    }
+
+    /// The best display string for a sensor name: catalog label, pattern title, or raw name.
+    static func displayName(for name: String) -> String {
+        if let label = labels[name] { return String(localized: label) }
+        return patternTitle(for: name) ?? name
+    }
+
     /// Sorts a sensor name into a zone by whole words rather than by substring.
     ///
     /// Substring matching was wrong in both directions: "surface" contains "rf"

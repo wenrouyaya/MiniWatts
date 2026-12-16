@@ -172,7 +172,7 @@ final class ChargeActivityController {
             reading: ChargeReading(snapshot),
             socTemperature: snapshot.socTemperature,
             hottestTemperature: snapshot.hottestSensor?.value,
-            hottestSensorName: snapshot.hottestSensor?.name,
+            hottestSensorName: snapshot.hottestSensor.map { SensorCatalog.displayName(for: $0.name) },
             selectedMetric: selectedMetric,
             temperatureUnit: temperatureUnit
         )

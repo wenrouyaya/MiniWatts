@@ -67,7 +67,7 @@ nonisolated struct FloatingMeterData: Hashable {
         batteryTemperature = snapshot.batteryTemperature
         chargerTemperature = snapshot.chargerTemperature
         hottestTemperature = snapshot.hottestSensor?.value
-        hottestSensorName = snapshot.hottestSensor?.name
+        hottestSensorName = snapshot.hottestSensor.map { SensorCatalog.displayName(for: $0.name) }
         systemThermalState = FloatingSystemThermalState(thermalState)
         self.temperatureUnit = temperatureUnit
     }

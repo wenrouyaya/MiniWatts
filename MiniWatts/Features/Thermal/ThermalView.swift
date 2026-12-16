@@ -220,7 +220,7 @@ struct ThermalView: View {
     private var batteryTemperatureSource: Text? {
         if snapshot.registryTemperature != nil { return Text(verbatim: "IOPMPowerSource") }
         if snapshot.batteryTemperatureReadings.count > 1 {
-            return Text(verbatim: "median of \(snapshot.batteryTemperatureReadings.count) battery sensors")
+            return Text("median of \(snapshot.batteryTemperatureReadings.count) battery sensors")
         }
         return snapshot.hottestSensor(in: .battery).map(sensorSource)
     }
@@ -238,6 +238,9 @@ struct ThermalView: View {
     private func sensorLabels(_ reading: HIDSensors.Reading) -> (title: Text, subtitle: Text?) {
         let source = sensorSource(reading)
         guard let label = SensorCatalog.label(for: reading.name) else {
+            if let friendly = SensorCatalog.patternTitle(for: reading.name) {
+                return (Text(verbatim: friendly), source)
+            }
             return (Text(verbatim: reading.name), source)
         }
         return (Text(label), source)

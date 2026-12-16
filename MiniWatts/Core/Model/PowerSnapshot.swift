@@ -156,7 +156,7 @@ nonisolated struct PowerSnapshot: @unchecked Sendable {
             // degrees.
             guard reading.kind == .temperature else { continue }
             guard HIDSensors.plausibleCelsius.contains(reading.value) else {
-                temperatureWarnings.append(Self.temperatureWarning(for: reading, reason: "outside the plausible Celsius range"))
+                temperatureWarnings.append(Self.temperatureWarning(for: reading, reason: String(localized: "outside the plausible Celsius range")))
                 continue
             }
             if let reason = Self.derivedTemperatureRejectionReason(for: reading,
@@ -499,11 +499,11 @@ nonisolated struct PowerSnapshot: @unchecked Sendable {
         // is a sensor that is switched off, not a part at freezing point. Exactly
         // zero only: a phone that really is that cold does not sit on the number.
         if reading.value == 0 {
-            return "exactly 0.0 °C, which is what an unpowered sensor reports"
+            return String(localized: "exactly 0.0 °C, which is what an unpowered sensor reports")
         }
         let name = reading.name.lowercased()
         if name.contains("tdev"), reading.value < -10 {
-            return "below the plausible temperature of a powered die"
+            return String(localized: "below the plausible temperature of a powered die")
         }
         // Any rail, not only Q0: an iPhone 11 idles at `TQ0d` 97.5 °C beside a 29 °C
         // `TQ0j`, and an iPad Pro M1 does the same on `TQ2d`. Each die is checked
@@ -515,13 +515,13 @@ nonisolated struct PowerSnapshot: @unchecked Sendable {
                 && HIDSensors.plausibleCelsius.contains($0.value)
         }?.value
         guard externalConnected, let junction, junction >= 60 else {
-            return "high charge-IC die value without a matching live junction reading"
+            return String(localized: "high charge-IC die value without a matching live junction reading")
         }
         return nil
     }
 
     private static func temperatureWarning(for reading: HIDSensors.Reading, reason: String) -> String {
-        "[\(reading.index)] \(reading.name) = \(reading.formatted) — excluded from derived temperatures: \(reason)"
+        "[\(reading.index)] \(reading.name) = \(reading.formatted) — " + String(localized: "excluded from derived temperatures: \(reason)")
     }
 
     private static func median(_ values: [Double]) -> Double? {

@@ -152,7 +152,7 @@ nonisolated final class SessionStore: @unchecked Sendable {
             if (try? FileManager.default.moveItem(at: url, to: backupURL)) == nil {
                 try? data.write(to: backupURL, options: .atomic)
             }
-            lastReadWarning = "Session history could not be decoded; the original was kept as \(backupURL.lastPathComponent)."
+            lastReadWarning = String(localized: "Session history could not be decoded; the original was kept as \(backupURL.lastPathComponent).")
             return []
         }
     }
