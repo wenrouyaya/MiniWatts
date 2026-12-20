@@ -77,6 +77,12 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         run: echo "MARKETING_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
 
+      # This fork does not carry upstream's tags, so an untagged manual build would
+      # fall back to the project file's 1.0. Pin the upstream version it is based on.
+      - name: Pin the upstream version for manual builds
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: echo "MARKETING_VERSION=1.7.1" >> "$GITHUB_ENV"
+
       - name: Build unsigned ipa
         run: ./scripts/build-ipa.sh
 
