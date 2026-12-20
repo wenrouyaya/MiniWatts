@@ -56,6 +56,13 @@ final class PowerMonitor {
         didSet { UserDefaults.standard.set(keepScreenAwakeWhileCharging, forKey: Self.keepAwakeKey) }
     }
 
+    /// Whether to keep the process running in the background by looping silent
+    /// audio (`BackgroundKeepAlive`), so the tick keeps recording while the app is
+    /// off screen. Off by default: it costs a little battery. Applied by `RootView`.
+    var keepsAliveInBackground: Bool {
+        didSet { UserDefaults.standard.set(keepsAliveInBackground, forKey: Self.backgroundKeepAliveKey) }
+    }
+
     /// Whether to show the charging live activity on the Lock Screen, in the Dynamic
     /// Island and in StandBy. Applied by `RootView`, like the setting above.
     var showsLiveActivityWhileCharging: Bool {
@@ -154,6 +161,7 @@ final class PowerMonitor {
     private static let wattHoursKey = "batteryWattHours"
     private static let keepAwakeKey = "keepScreenAwakeWhileCharging"
     private static let liveActivityKey = "showsLiveActivityWhileCharging"
+    private static let backgroundKeepAliveKey = "keepsAliveInBackground"
     private static let liveActivityMetricKey = "liveActivityMetric"
     private static let liveWindow = 180
     private static let holdDebounceInterval: TimeInterval = 30
@@ -212,6 +220,7 @@ final class PowerMonitor {
         // and it cannot happen if the screen locks after thirty seconds.
         keepScreenAwakeWhileCharging = defaults.object(forKey: Self.keepAwakeKey) as? Bool ?? true
         showsLiveActivityWhileCharging = defaults.object(forKey: Self.liveActivityKey) as? Bool ?? true
+        keepsAliveInBackground = defaults.object(forKey: Self.backgroundKeepAliveKey) as? Bool ?? false
         liveActivityMetric = defaults.string(forKey: Self.liveActivityMetricKey)
             .flatMap(LiveActivityMetric.init(rawValue:)) ?? .chargingPower
         temperatureUnitSetting = defaults.string(forKey: TemperatureUnitSetting.storageKey)

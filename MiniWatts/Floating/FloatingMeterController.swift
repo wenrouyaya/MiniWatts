@@ -224,12 +224,18 @@ final class FloatingMeterController {
 
     fileprivate func didStop() {
         status = .idle
-        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        // The background keep-alive shares this session; leave it up while it runs.
+        if !BackgroundKeepAlive.shared.isWanted {
+            try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        }
     }
 
     fileprivate func didFail(_ error: Error) {
         status = .failed(error.localizedDescription)
-        try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        // The background keep-alive shares this session; leave it up while it runs.
+        if !BackgroundKeepAlive.shared.isWanted {
+            try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+        }
     }
 
     // MARK: Rendering

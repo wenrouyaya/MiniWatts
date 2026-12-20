@@ -14,7 +14,8 @@ struct SettingsView: View {
                 Backdrop(glow: .mwAccent, glowIntensity: 0.6)
                 ScrollView {
                     VStack(spacing: 14) {
-                        recordingPanel(keepAwake: $monitor.keepScreenAwakeWhileCharging)
+                        recordingPanel(keepAwake: $monitor.keepScreenAwakeWhileCharging,
+                                       keepAlive: $monitor.keepsAliveInBackground)
                         unitsPanel(temperature: $monitor.temperatureUnitSetting)
                         glancesPanel(liveActivity: $monitor.showsLiveActivityWhileCharging,
                                      metric: $monitor.liveActivityMetric)
@@ -54,7 +55,7 @@ struct SettingsView: View {
         }
     }
 
-    private func recordingPanel(keepAwake: Binding<Bool>) -> some View {
+    private func recordingPanel(keepAwake: Binding<Bool>, keepAlive: Binding<Bool>) -> some View {
         Panel("Recording", systemImage: "record.circle") {
             VStack(alignment: .leading, spacing: 12) {
                 Toggle(isOn: keepAwake) {
@@ -67,6 +68,16 @@ struct SettingsView: View {
                     .foregroundStyle(Color.mwMuted)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("A charge session survives the app being backgrounded: it ends when you unplug, not when you switch away. Any stretch the app missed is left out of the totals rather than estimated, and the session says how much of itself was actually measured.")
+                    .font(.caption)
+                    .foregroundStyle(Color.mwMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                Divider()
+                Toggle(isOn: keepAlive) {
+                    Text("Background keep-alive (experimental)")
+                        .font(.system(size: 14, weight: .medium))
+                }
+                .tint(.mwAccent)
+                Text("Plays silent audio so the app keeps recording charging data in the background. Uses slightly more battery; the system may still end the app when memory is low.")
                     .font(.caption)
                     .foregroundStyle(Color.mwMuted)
                     .fixedSize(horizontal: false, vertical: true)

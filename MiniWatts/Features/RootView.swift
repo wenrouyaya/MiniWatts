@@ -53,8 +53,17 @@ struct RootView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
+                // Back on screen the tick runs anyway; the silent loop is only for
+                // the background. The session stays up if the floating meter uses it.
+                BackgroundKeepAlive.shared.stop(releaseSession: !floatingMeter.isRunning)
                 monitor.start()
             case .background:
+                // Background keep-alive (Settings, off by default): a silent mixed
+                // audio loop keeps the process running, so the tick goes on reading
+                // the sensors and feeding the session, live activity and widget.
+                if monitor.keepsAliveInBackground {
+                    BackgroundKeepAlive.shared.start()
+                }
                 // Sensor reads are pointless while suspended, so the tick stops —
                 // but an open charge session stays open. It ends when the charger
                 // comes out, not when the app goes off screen.
@@ -62,15 +71,23 @@ struct RootView: View {
                 // Unless the floating meter is up: PiP keeps the process running, so
                 // the sensors can still be read, the window keeps a live number on
                 // screen and the charge is recorded through a locked screen.
-                if !floatingMeter.isRunning {
+                if !floatingMeter.isRunning && !BackgroundKeepAlive.shared.isWanted {
                     monitor.pause()
                 }
                 // Last chance to leave the widget something fresh to fall back on.
                 widgets.flush(ChargeReading(monitor.snapshot), lastSession: monitor.sessions.first)
-            default:
+            case .inactive:
                 // `.inactive` is transient and the app is still on screen for most
                 // of it: a pulled-down Control Center, the app switcher, an
-                // incoming call. Nothing to do.
+                // incoming call. The tick keeps running. The keep-alive is started
+                // here as well, while the app is still in front, so the
+                // audio session is already up by the time it goes to the background.
+                // Harmless if it comes straight back: `.active` stops it again.
+                if monitor.keepsAliveInBackground {
+                    BackgroundKeepAlive.shared.start()
+                }
+            default:
+                // Any future phase: nothing to do.
                 break
             }
         }

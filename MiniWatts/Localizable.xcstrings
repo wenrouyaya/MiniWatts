@@ -3298,6 +3298,26 @@
     },
     "—": {
       "shouldTranslate": false
+    },
+    "Background keep-alive (experimental)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后台保活（实验性）"
+          }
+        }
+      }
+    },
+    "Plays silent audio so the app keeps recording charging data in the background. Uses slightly more battery; the system may still end the app when memory is low.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启后通过播放静音音频让应用在后台持续记录充电数据，会稍微增加耗电；系统仍可能在内存紧张时结束应用。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
